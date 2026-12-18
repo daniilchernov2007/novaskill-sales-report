@@ -185,6 +185,57 @@ function sendTelegramMessage(chatId, text) {
 }
 
 /**
+ * Однокликовое заполнение листа «Задание №1» и подготовка листа «Задача 2».
+ * Запустите эту функцию один раз в редакторе Apps Script (меню «Выполнить»).
+ */
+function fillTask1Sheet() {
+  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  let task1Sheet = spreadsheet.getSheetByName('Задание №1');
+
+  if (!task1Sheet) {
+    const firstSheet = spreadsheet.getSheets()[0];
+    if (firstSheet && firstSheet.getName() !== SHEET_NAME && firstSheet.getLastRow() === 0) {
+      firstSheet.setName('Задание №1');
+      task1Sheet = firstSheet;
+    } else {
+      task1Sheet = spreadsheet.insertSheet('Задание №1', 0);
+    }
+  }
+
+  task1Sheet.clear();
+
+  const rows = [
+    ['Параметр', 'Значение'],
+    [
+      '1. Ссылка на опубликованную страницу',
+      'https://daniilchernov2007.github.io/novaskill-sales-report/',
+    ],
+    [
+      '2. Ссылка на исходный код (GitHub)',
+      'https://github.com/daniilchernov2007/novaskill-sales-report',
+    ],
+    [
+      '3. Краткий управленческий вывод',
+      'Да, NovaSkill стоит переходить на собственный отдел продаж поэтапно. За лето поток вырос почти вдвое (92 → 176 тёплых и 9 → 18 горячих заявок в день), при этом у аутсорса провален SLA (медиана ответа 8 ч 40 мин, только 6% за 15 мин, на 65% сообщений сначала отвечает бот), потому что 64% обращений приходят вечером (18:30–22:30). Собственный штат из 10 базовых менеджеров (12 с резервом на отпуска, болезни и пики при 7 чел. в смене) сопоставим по численности с аутсорсом (12 чел.), но позволяет сместить график на вечер и забрать высококонверсионные горячие заявки (43% оплат против 7% у тёплых), оставив гибкий резерв/партнёра на 2-дневные пики запусков.',
+    ],
+    [
+      '4. Фактическое время работы и AI-инструменты',
+      '~35 минут. Стек: React + TypeScript + Vite + Tailwind CSS + Vitest (23 автотеста). AI-инструменты: Antigravity / T3 Code.',
+    ],
+  ];
+
+  task1Sheet.getRange(1, 1, rows.length, 2).setValues(rows);
+  task1Sheet.getRange(1, 1, 1, 2).setFontWeight('bold').setBackground('#F3F4F6');
+  task1Sheet.getRange(2, 1, rows.length - 1, 1).setFontWeight('bold');
+  task1Sheet.getRange(1, 1, rows.length, 2).setWrap(true).setVerticalAlignment('top');
+  task1Sheet.setColumnWidth(1, 320);
+  task1Sheet.setColumnWidth(2, 680);
+
+  // Также сразу подготовим лист «Задача 2» с заголовками
+  getOrCreateTargetSheet();
+}
+
+/**
  * Формирует JSON-ответ для Webhook.
  * @param {Object} payload
  */
